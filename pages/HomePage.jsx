@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight as ChevronRightIcon, ShoppingCart } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight as ChevronRightIcon, ShoppingCart, Plus, Minus } from 'lucide-react';
 
 const slides = [
   {
@@ -32,7 +32,7 @@ const DURATION = 5000;
 
 /* Pre-computed particle positions so they never re-randomize on re-render */
 const PARTICLES = [
-  { size: 5, left: 8,  top: 15, delay: 0,   dur: 4.2 },
+  { size: 5, left: 8, top: 15, delay: 0, dur: 4.2 },
   { size: 4, left: 22, top: 70, delay: 1.1, dur: 3.5 },
   { size: 7, left: 38, top: 30, delay: 0.5, dur: 5.0 },
   { size: 3, left: 55, top: 85, delay: 2.0, dur: 3.8 },
@@ -43,19 +43,20 @@ const PARTICLES = [
   { size: 6, left: 48, top: 60, delay: 1.8, dur: 3.7 },
   { size: 4, left: 63, top: 25, delay: 0.7, dur: 4.9 },
   { size: 5, left: 75, top: 90, delay: 1.3, dur: 3.3 },
-  { size: 3, left: 30, top: 5,  delay: 2.2, dur: 5.1 },
-  { size: 7, left: 5,  top: 80, delay: 0.9, dur: 4.4 },
+  { size: 3, left: 30, top: 5, delay: 2.2, dur: 5.1 },
+  { size: 7, left: 5, top: 80, delay: 0.9, dur: 4.4 },
   { size: 4, left: 88, top: 35, delay: 1.6, dur: 3.6 },
   { size: 5, left: 42, top: 95, delay: 0.4, dur: 4.8 },
   { size: 3, left: 58, top: 48, delay: 2.8, dur: 3.9 },
 ];
 
-const HomePage = ({ onNavigate, onAddToCart, setSelectedProduct, products }) => {
+const HomePage = ({ onNavigate, onAddToCart, setSelectedProduct, products, cart, onUpdateQty }) => {
   const featuredProducts = products.slice(0, 8);
-  const [current, setCurrent]       = useState(0);
-  const [prevSlide, setPrevSlide]   = useState(null);
-  const [fading, setFading]         = useState(false);
-  const timerRef                    = useRef(null);
+  const [current, setCurrent] = useState(0);
+  const [prevSlide, setPrevSlide] = useState(null);
+  const [fading, setFading] = useState(false);
+  const [activeProductId, setActiveProductId] = useState(null);
+  const timerRef = useRef(null);
 
   const startTimer = () => {
     clearInterval(timerRef.current);
@@ -76,18 +77,46 @@ const HomePage = ({ onNavigate, onAddToCart, setSelectedProduct, products }) => 
   useEffect(() => {
     startTimer();
     return () => clearInterval(timerRef.current);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handlePrev = () => { advance(-1); startTimer(); };
-  const handleNext = () => { advance(1);  startTimer(); };
-  const handleDot  = (i) => {
+  const handleNext = () => { advance(1); startTimer(); };
+  const handleDot = (i) => {
     if (i === current || fading) return;
     setPrevSlide(current);
     setFading(true);
     setCurrent(i);
     setTimeout(() => { setPrevSlide(null); setFading(false); }, 900);
     startTimer();
+  };
+
+  const getProductQuantity = (productId) => {
+    const cartItem = cart.find(item => item.product.id === productId);
+    return cartItem ? cartItem.quantity : 0;
+  };
+
+  const handleAddToCart = (product, e) => {
+    e.stopPropagation();
+    onAddToCart(product);
+    setActiveProductId(product.id);
+  };
+
+  const handleIncreaseQty = (productId, e) => {
+    e.stopPropagation();
+    const currentQty = getProductQuantity(productId);
+    onUpdateQty(productId, currentQty + 1);
+  };
+
+  const handleDecreaseQty = (productId, e) => {
+    e.stopPropagation();
+    const currentQty = getProductQuantity(productId);
+    if (currentQty > 1) {
+      onUpdateQty(productId, currentQty - 1);
+    } else {
+      onUpdateQty(productId, 0);
+      setActiveProductId(null);
+    }
   };
 
   const slide = slides[current];
@@ -140,12 +169,12 @@ const HomePage = ({ onNavigate, onAddToCart, setSelectedProduct, products }) => 
               key={i}
               className="absolute rounded-full bg-amber-300 animate-float"
               style={{
-                width:  p.size,
+                width: p.size,
                 height: p.size,
-                left:  `${p.left}%`,
-                top:   `${p.top}%`,
+                left: `${p.left}%`,
+                top: `${p.top}%`,
                 opacity: 0.18,
-                animationDelay:    `${p.delay}s`,
+                animationDelay: `${p.delay}s`,
                 animationDuration: `${p.dur}s`,
               }}
             />
@@ -198,7 +227,7 @@ const HomePage = ({ onNavigate, onAddToCart, setSelectedProduct, products }) => 
               Shop Collection <ArrowRight size={18} />
             </button>
             <button
-              onClick={() => onNavigate('about')}
+              onClick={() => onNavigate('about-store')}
               className="glass-card px-8 py-4 text-base font-semibold w-full sm:w-auto hover:bg-white/10 transition-all"
             >
               About Our Store
@@ -234,7 +263,7 @@ const HomePage = ({ onNavigate, onAddToCart, setSelectedProduct, products }) => 
               className="rounded-full transition-all duration-500"
               style={{
                 height: '8px',
-                width:  i === current ? '28px' : '8px',
+                width: i === current ? '28px' : '8px',
                 background: i === current
                   ? 'linear-gradient(to right,#fbbf24,#f43f5e)'
                   : 'rgba(255,255,255,0.28)',
@@ -259,64 +288,84 @@ const HomePage = ({ onNavigate, onAddToCart, setSelectedProduct, products }) => 
 
       {/* ════════════════ FEATURED PRODUCTS ════════════════ */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-end mb-12">
+        <div className="flex justify-between items-end mb-8 sm:mb-12">
           <div>
-            <h2 className="text-3xl font-bold mb-4">Featured Collection</h2>
-            <p className="text-secondary">Handpicked favorites for your special events</p>
+            <h2 className="text-2xl sm:text-3xl font-bold mb-2 sm:mb-4">Featured Collection</h2>
+            <p className="text-xs sm:text-sm text-secondary">Handpicked favorites for your special events</p>
           </div>
           <button
             onClick={() => onNavigate('products')}
-            className="text-accent-pink font-semibold flex items-center gap-2 hover:gap-3 transition-all"
+            className="text-xs sm:text-sm text-accent-pink font-semibold flex items-center gap-1 sm:gap-2 hover:gap-2 sm:hover:gap-3 transition-all"
           >
-            View All <ArrowRight size={18} />
+            View All <ArrowRight size={16} className="sm:w-[18px] sm:h-[18px]" />
           </button>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {featuredProducts.map((product) => (
-            <div
-              key={product.id}
-              className="glass-card rich-card p-4 group cursor-pointer"
-              onClick={() => {
-                setSelectedProduct(product);
-                onNavigate('product-detail');
-              }}
-            >
-              <div className="relative aspect-square rounded-xl overflow-hidden mb-4 bg-white/5 p-4 flex items-center justify-center">
-                <img
-                  src={product.image_url}
-                  alt={product.name}
-                  className="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-500"
-                />
-                {product.discount > 0 && (
-                  <div className="absolute top-2 right-2 bg-accent-gold text-black text-[10px] font-bold px-2 py-1 rounded-full">
-                    {product.discount}% OFF
-                  </div>
-                )}
-              </div>
-              <div className="space-y-1 mb-4">
-                <h3 className="font-bold text-lg">{product.name}</h3>
-                <p className="text-accent-gold text-xs font-medium">{product.nameTamil}</p>
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <span className="text-xl font-bold text-white">₹{product.price}</span>
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-6 lg:gap-8">
+          {featuredProducts.map((product) => {
+            const quantity = getProductQuantity(product.id);
+            const isActive = activeProductId === product.id || quantity > 0;
+
+            return (
+              <div
+                key={product.id}
+                className="glass-card rich-card p-3 sm:p-4 group cursor-pointer flex flex-col"
+                onClick={() => {
+                  setSelectedProduct(product);
+                  onNavigate('product-detail');
+                }}
+              >
+                <div className="relative aspect-square rounded-xl overflow-hidden mb-3 sm:mb-4 bg-white/5 p-2 sm:p-4 flex items-center justify-center">
+                  <img
+                    src={product.image_url}
+                    alt={product.name}
+                    className="max-w-full max-h-full object-contain group-hover:scale-110 transition-transform duration-500"
+                  />
                   {product.discount > 0 && (
-                    <span className="text-secondary text-xs line-through ml-2">₹{product.originalPrice}</span>
+                    <div className="absolute top-1 right-1 sm:top-2 sm:right-2 bg-accent-gold text-black text-[9px] sm:text-[10px] font-bold px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-full shadow-lg">
+                      {product.discount}% OFF
+                    </div>
                   )}
                 </div>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onAddToCart(product);
-                  }}
-                  className="btn-primary btn-cart-icon p-2 rounded-lg flex-shrink-0 hover:shadow-[0_0_15px_rgba(255,0,110,0.4)] transition-all"
-                >
-                  <ShoppingCart size={18} />
-                </button>
+                <div className="space-y-1 mb-3 sm:mb-4 flex-grow">
+                  <h3 className="font-bold text-sm sm:text-lg leading-tight line-clamp-2">{product.name}</h3>
+                  <p className="text-accent-gold text-[10px] sm:text-xs font-medium">{product.nameTamil}</p>
+                </div>
+                <div className="flex items-center justify-between gap-1 sm:gap-2 mt-auto pt-2 sm:pt-4 border-t border-white/5">
+                  <div className="flex-1 min-w-0 flex flex-col sm:flex-row sm:items-baseline">
+                    <span className="text-base sm:text-xl font-bold text-white leading-none">₹{product.price}</span>
+                    {product.discount > 0 && (
+                      <span className="text-secondary text-[9px] sm:text-xs line-through sm:ml-2 mt-0.5 sm:mt-0">₹{product.originalPrice}</span>
+                    )}
+                  </div>
+                  {!isActive ? (
+                    <button
+                      onClick={(e) => handleAddToCart(product, e)}
+                      className="btn-primary btn-cart-icon p-1.5 sm:p-2 rounded-lg flex-shrink-0 hover:shadow-[0_0_15px_rgba(255,0,110,0.4)] transition-all"
+                    >
+                      <ArrowRight className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+                    </button>
+                  ) : (
+                    <div className="flex items-center gap-1 bg-white/5 rounded-lg p-1 border border-white/10 flex-shrink-0">
+                      <button
+                        onClick={(e) => handleDecreaseQty(product.id, e)}
+                        className="p-1 hover:bg-white/10 rounded-md transition-colors"
+                      >
+                        <Minus size={14} />
+                      </button>
+                      <span className="font-bold w-6 text-center text-sm">{quantity}</span>
+                      <button
+                        onClick={(e) => handleIncreaseQty(product.id, e)}
+                        className="p-1 hover:bg-white/10 rounded-md transition-colors"
+                      >
+                        <Plus size={14} />
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

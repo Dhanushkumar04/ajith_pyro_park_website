@@ -15,6 +15,7 @@ import './styles/global.css';
 
 const App = () => {
   const products = productsData.products;
+
   // State
   const [currentPage, setCurrentPage] = useState('home');
   const [cart, setCart] = useState(() => {
@@ -25,6 +26,17 @@ const App = () => {
   const [activeCategory, setActiveCategory] = useState('All Products');
   const [orderData, setOrderData] = useState(null);
   const [globalSearch, setGlobalSearch] = useState('');
+
+  // Dynamically load Razorpay Script safely on Mount
+  useEffect(() => {
+    const script = document.createElement('script');
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+    return () => {
+      document.body.removeChild(script);
+    };
+  }, []);
 
   // Sync cart with localStorage
   useEffect(() => {
@@ -39,10 +51,10 @@ const App = () => {
 
   const addToCart = (product) => {
     setCart(prev => {
-      const existing = prev.find(item => item.product.id === product.id);
+      const existing = prev.find(item => String(item.product.id) === String(product.id));
       if (existing) {
-        return prev.map(item => 
-          item.product.id === product.id 
+        return prev.map(item =>
+          String(item.product.id) === String(product.id)
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
@@ -52,7 +64,7 @@ const App = () => {
   };
 
   const removeFromCart = (productId) => {
-    setCart(prev => prev.filter(item => item.product.id !== productId));
+    setCart(prev => prev.filter(item => String(item.product.id) !== String(productId)));
   };
 
   const updateQty = (productId, qty) => {
@@ -60,8 +72,8 @@ const App = () => {
       removeFromCart(productId);
       return;
     }
-    setCart(prev => prev.map(item => 
-      item.product.id === productId ? { ...item, quantity: qty } : item
+    setCart(prev => prev.map(item =>
+      String(item.product.id) === String(productId) ? { ...item, quantity: Number(qty) } : item
     ));
   };
 
@@ -107,7 +119,7 @@ const App = () => {
               razorpay_signature: response.razorpay_signature
             }),
           });
-          
+
           const result = await verifyRes.json();
           if (result.success) {
             const finalOrder = {
@@ -133,7 +145,7 @@ const App = () => {
           color: "#ff006e"
         },
         modal: {
-          ondismiss: function() {
+          ondismiss: function () {
             console.log('Payment modal closed');
           }
         }
@@ -151,21 +163,23 @@ const App = () => {
   const renderPage = () => {
     switch (currentPage) {
       case 'home':
-        return <HomePage onNavigate={navigateTo} onAddToCart={addToCart} setSelectedProduct={setSelectedProduct} products={products} />;
+        return <HomePage onNavigate={navigateTo} onAddToCart={addToCart} setSelectedProduct={setSelectedProduct} products={products} cart={cart} onUpdateQty={updateQty} />;
       case 'products':
         return (
-          <ProductsPage 
-            onNavigate={navigateTo} 
-            onAddToCart={addToCart} 
-            setSelectedProduct={setSelectedProduct} 
+          <ProductsPage
+            onNavigate={navigateTo}
+            onAddToCart={addToCart}
+            setSelectedProduct={setSelectedProduct}
             activeCategory={activeCategory}
             onCategoryChange={setActiveCategory}
             products={products}
             globalSearch={globalSearch}
+            cart={cart}
+            onUpdateQty={updateQty}
           />
         );
       case 'product-detail':
-        return <ProductDetailPage product={selectedProduct} onNavigate={navigateTo} onAddToCart={addToCart} setSelectedProduct={setSelectedProduct} products={products} />;
+        return <ProductDetailPage product={selectedProduct} onNavigate={navigateTo} onAddToCart={addToCart} setSelectedProduct={setSelectedProduct} products={products} cart={cart} onUpdateQty={updateQty} />;
       case 'cart':
         return <CartPage cart={cart} onUpdateQty={updateQty} onRemove={removeFromCart} onNavigate={navigateTo} />;
       case 'checkout':
@@ -183,12 +197,9 @@ const App = () => {
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Load Razorpay Script */}
-      <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
-      
-      <Navigation 
-        cartCount={cart.reduce((acc, item) => acc + item.quantity, 0)} 
-        onNavigate={navigateTo} 
+      <Navigation
+        cartCount={cart.reduce((acc, item) => acc + item.quantity, 0)}
+        onNavigate={navigateTo}
         activeCategory={activeCategory}
         onCategoryChange={setActiveCategory}
         onSearch={(query) => {
@@ -197,7 +208,7 @@ const App = () => {
           navigateTo('products');
         }}
       />
-      
+
       <main className="flex-grow">
         {renderPage()}
       </main>

@@ -160,7 +160,7 @@ const AboutStorePage = () => {
             </div>
 
             {/* Quick Action Buttons */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3">
               <a
                 href="tel:+919047512640"
                 className="flex items-center justify-center gap-2 py-3 px-4 bg-green-600/20 border border-green-500/30 rounded-xl text-green-400 text-sm font-semibold hover:bg-green-600/30 transition-all"
@@ -181,7 +181,7 @@ const AboutStorePage = () => {
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-2 py-3 px-4 bg-accent-pink/20 border border-accent-pink/30 rounded-xl text-accent-pink text-sm font-semibold hover:bg-accent-pink/30 transition-all"
               >
-                <Navigation size={16} /> Directions
+                <Navigation size={16} className="w-[14px] h-[14px] sm:w-[16px] sm:h-[16px]" /> Directions
               </a>
             </div>
 
@@ -230,9 +230,9 @@ const AboutStorePage = () => {
       </section>
 
       {/* Our Story */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16 sm:pb-20">
         <div className="glass-card rich-card p-5 sm:p-8 md:p-12">
-          <h2 className="text-2xl font-bold mb-6">Our Story</h2>
+          <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6">Our Story</h2>
           <div className="space-y-4 text-secondary leading-relaxed">
             <p>
               Founded in <strong className="text-white">2023</strong>, <strong className="text-white">S. Ajith Pyro Park</strong> was born out of a passion to bring the finest quality fireworks from the heart of India's cracker capital — <strong className="text-white">Sivakasi, Tamil Nadu</strong> — directly to celebration lovers across the nation.

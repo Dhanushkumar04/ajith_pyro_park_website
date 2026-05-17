@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
-import { ShoppingCart, Zap, ShieldCheck, AlertTriangle, ArrowLeft, Star } from 'lucide-react';
+import { ShoppingCart, Zap, ShieldCheck, AlertTriangle, ArrowLeft, Star, Plus, Minus } from 'lucide-react';
 
-const ProductDetailPage = ({ product, onNavigate, onAddToCart, setSelectedProduct, products }) => {
+const ProductDetailPage = ({ product, onNavigate, onAddToCart, setSelectedProduct, products, cart = [], onUpdateQty }) => {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [product]);
@@ -19,6 +19,13 @@ const ProductDetailPage = ({ product, onNavigate, onAddToCart, setSelectedProduc
     .filter(p => p.category === product.category && p.id !== product.id)
     .slice(0, 4);
 
+  const getProductQuantity = (productId) => {
+    const cartItem = cart.find(item => item.product.id == productId);
+    return cartItem ? cartItem.quantity : 0;
+  };
+
+  const quantity = getProductQuantity(product.id);
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-fade-in">
       <button
@@ -28,10 +35,10 @@ const ProductDetailPage = ({ product, onNavigate, onAddToCart, setSelectedProduc
         <ArrowLeft size={18} className="group-hover:-translate-x-1 transition-transform" /> Back to Collection
       </button>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-stretch mb-0">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 items-stretch mb-0">
         {/* Product Image */}
         <div className="glass-card rich-card p-2 bg-white/5 flex flex-col">
-          <div className="relative rounded-lg overflow-hidden flex-grow flex items-center justify-center bg-white/5 h-[100px]">
+          <div className="relative rounded-lg overflow-hidden flex-grow flex items-center justify-center bg-white/5 h-[200px] sm:h-[300px] md:h-[400px]">
             <img
               src={product.image_url}
               alt={product.name}
@@ -46,11 +53,11 @@ const ProductDetailPage = ({ product, onNavigate, onAddToCart, setSelectedProduc
         </div>
 
         {/* Product Info */}
-        <div className="flex flex-col h-full justify-between py-1">
+        <div className="flex flex-col h-full justify-between py-1 mt-4 lg:mt-0">
           <div>
-            <p className="text-accent-gold text-sm mb-1">{product.category.toLowerCase()}</p>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-0 uppercase">{product.name}</h1>
-            <p className="text-xl md:text-2xl font-bold text-accent-pink mb-3">{product.nameTamil}</p>
+            <p className="text-accent-gold text-xs sm:text-sm mb-1 uppercase tracking-wider">{product.category}</p>
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white mb-0 uppercase leading-tight">{product.name}</h1>
+            <p className="text-lg sm:text-xl md:text-2xl font-bold text-accent-pink mb-2 sm:mb-3">{product.nameTamil}</p>
 
             <div className="flex items-center gap-2 mb-5">
               <div className="flex text-accent-gold">
@@ -60,18 +67,18 @@ const ProductDetailPage = ({ product, onNavigate, onAddToCart, setSelectedProduc
             </div>
 
             <div className="mb-4 space-y-0.5">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl font-bold text-white">₹{product.price}</span>
+              <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
+                <span className="text-2xl sm:text-3xl font-bold text-white">₹{product.price}</span>
                 {product.discount > 0 && (
-                  <span className="text-secondary text-lg line-through">₹{product.originalPrice}</span>
+                  <span className="text-secondary text-base sm:text-lg line-through">₹{product.originalPrice}</span>
                 )}
                 {product.discount > 0 && (
-                  <span className="text-green-400 text-sm font-medium ml-2">
+                  <span className="text-green-400 text-xs sm:text-sm font-medium sm:ml-2">
                     You save ₹{product.originalPrice - product.price}!
                   </span>
                 )}
               </div>
-              <p className="text-green-400 text-[10px] font-medium">Inclusive of all taxes</p>
+              <p className="text-green-400 text-[9px] sm:text-[10px] font-medium">Inclusive of all taxes</p>
             </div>
 
             <div className="mb-8">
@@ -113,18 +120,36 @@ const ProductDetailPage = ({ product, onNavigate, onAddToCart, setSelectedProduc
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 pb-8 border-b border-white/20">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 pb-6 sm:pb-8 border-b border-white/20">
+              {quantity === 0 ? (
+                <button
+                  onClick={() => onAddToCart(product)}
+                  className="bg-accent-pink hover:bg-accent-pink/90 text-white font-bold py-3 sm:py-3.5 px-4 sm:px-6 rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent-pink/20 text-sm sm:text-base w-full"
+                >
+                  <ShoppingCart size={18} className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px]" /> Add to Cart
+                </button>
+              ) : (
+                <div className="flex items-center justify-between bg-white/5 rounded-lg p-2 border border-white/10 select-none">
+                  <button
+                    onClick={() => onUpdateQty(product.id, quantity - 1)}
+                    className="p-1.5 hover:bg-white/10 rounded-md transition-colors text-white"
+                  >
+                    <Minus size={18} />
+                  </button>
+                  <span className="font-bold text-lg text-white w-8 text-center">{quantity}</span>
+                  <button
+                    onClick={() => onUpdateQty(product.id, quantity + 1)}
+                    className="p-1.5 hover:bg-white/10 rounded-md transition-colors text-white"
+                  >
+                    <Plus size={18} />
+                  </button>
+                </div>
+              )}
               <button
-                onClick={() => onAddToCart(product)}
-                className="bg-accent-pink hover:bg-accent-pink/90 text-white font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent-pink/20 text-sm"
+                onClick={() => { if (quantity === 0) onAddToCart(product); onNavigate('cart'); }}
+                className="bg-accent-gold hover:bg-accent-gold/90 text-black font-bold py-3 sm:py-3.5 px-4 sm:px-6 rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent-gold/20 text-sm sm:text-base w-full"
               >
-                <ShoppingCart size={18} /> Add to Cart
-              </button>
-              <button
-                onClick={() => { onAddToCart(product); onNavigate('cart'); }}
-                className="bg-accent-gold hover:bg-accent-gold/90 text-black font-bold py-3 px-6 rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg shadow-accent-gold/20 text-sm"
-              >
-                <Zap size={18} /> Buy It Now
+                <Zap size={18} className="w-[16px] h-[16px] sm:w-[18px] sm:h-[18px]" /> Buy It Now
               </button>
             </div>
           </div>
