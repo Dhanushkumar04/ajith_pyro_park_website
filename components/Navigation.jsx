@@ -30,29 +30,8 @@ const Navigation = ({ cartCount, onNavigate, activeCategory, onCategoryChange, o
 
           {/* Right Icons */}
           <div className="flex items-center space-x-4">
-            <div className={`flex items-center transition-all duration-300 overflow-hidden ${isSearchExpanded ? 'w-48 sm:w-64' : 'w-0'}`}>
-              <input
-                type="text"
-                placeholder="Search category/product..."
-                value={searchVal}
-                onChange={(e) => setSearchVal(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    onSearch(searchVal);
-                    setIsSearchExpanded(false);
-                    setSearchVal('');
-                  }
-                }}
-                className="bg-white/5 border border-white/10 rounded-full pl-4 pr-10 py-1.5 text-xs focus:outline-none focus:border-accent-pink w-full"
-              />
 
-            </div>
-            <button
-              className="p-2 hover:bg-white/10 rounded-full transition-colors"
-              onClick={() => setIsSearchExpanded(!isSearchExpanded)}
-            >
-              <Search size={20} className="text-white/80" />
-            </button>
+
             <button
               className="p-2 hover:bg-white/10 rounded-full transition-colors relative"
               onClick={() => onNavigate('cart')}
